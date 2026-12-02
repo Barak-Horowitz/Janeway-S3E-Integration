@@ -1,0 +1,1258 @@
+{
+  "$id": "state-plan-from-pddl",
+  "$type": "statePlan",
+  "$features": [],
+  "stateSpace": {
+    "$type": "stateSpace",
+    "events": [
+      {
+        "$id": "START",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "START"
+          }
+        }
+      },
+      {
+        "$id": "END",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "END"
+          }
+        }
+      },
+      {
+        "$id": "end-goal",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "end-goal"
+          }
+        }
+      },
+      {
+        "$id": "pick-up-from-table_1_start",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "pick-up-from-table_1_start"
+          }
+        }
+      },
+      {
+        "$id": "pick-up-from-table_1_end",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "pick-up-from-table_1_end"
+          }
+        },
+        "uncontrollable": true
+      },
+      {
+        "$id": "place-in-container_1_start",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "place-in-container_1_start"
+          }
+        }
+      },
+      {
+        "$id": "place-in-container_1_end",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "place-in-container_1_end"
+          }
+        },
+        "uncontrollable": true
+      },
+      {
+        "$id": "pick-up-from-table_2_start",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "pick-up-from-table_2_start"
+          }
+        }
+      },
+      {
+        "$id": "pick-up-from-table_2_end",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "pick-up-from-table_2_end"
+          }
+        },
+        "uncontrollable": true
+      },
+      {
+        "$id": "place-in-container_2_start",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "place-in-container_2_start"
+          }
+        }
+      },
+      {
+        "$id": "place-in-container_2_end",
+        "$type": "event",
+        "domain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                4611686018427387903
+              ],
+              "maxClosed": true,
+              "minClosed": true
+            }
+          ]
+        },
+        "$annotations": {
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "place-in-container_2_end"
+          }
+        },
+        "uncontrollable": true
+      }
+    ],
+    "stateVariables": [
+      {
+        "$id": "red-block.on-table",
+        "$type": "stateVariable",
+        "timeDomain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                "Infinity"
+              ],
+              "maxClosed": false,
+              "minClosed": true
+            }
+          ]
+        },
+        "range": {
+          "$type": "enumeratedDomain",
+          "values": [
+            "table1"
+          ]
+        },
+        "$annotations": {
+          "rmpl/initialValue": "table1",
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "red-block.on-table",
+            "packageName": "kirk-v2-test/spam"
+          }
+        }
+      },
+      {
+        "$id": "blue-block.on-table",
+        "$type": "stateVariable",
+        "timeDomain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                "Infinity"
+              ],
+              "maxClosed": false,
+              "minClosed": true
+            }
+          ]
+        },
+        "range": {
+          "$type": "enumeratedDomain",
+          "values": [
+            "table1"
+          ]
+        },
+        "$annotations": {
+          "rmpl/initialValue": "table1",
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "blue-block.on-table",
+            "packageName": "kirk-v2-test/spam"
+          }
+        }
+      },
+      {
+        "$id": "red-block.in-container",
+        "$type": "stateVariable",
+        "timeDomain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                "Infinity"
+              ],
+              "maxClosed": false,
+              "minClosed": true
+            }
+          ]
+        },
+        "range": {
+          "$type": "enumeratedDomain",
+          "values": [
+            "blue-container",
+            "red-container"
+          ]
+        },
+        "$annotations": {
+          "rmpl/initialValue": false,
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "red-block.in-container",
+            "packageName": "kirk-v2-test/spam"
+          }
+        }
+      },
+      {
+        "$id": "blue-block.in-container",
+        "$type": "stateVariable",
+        "timeDomain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                "Infinity"
+              ],
+              "maxClosed": false,
+              "minClosed": true
+            }
+          ]
+        },
+        "range": {
+          "$type": "enumeratedDomain",
+          "values": [
+            "blue-container",
+            "red-container"
+          ]
+        },
+        "$annotations": {
+          "rmpl/initialValue": false,
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "blue-block.in-container",
+            "packageName": "kirk-v2-test/spam"
+          }
+        }
+      },
+      {
+        "$id": "robot1.holding",
+        "$type": "stateVariable",
+        "timeDomain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                "Infinity"
+              ],
+              "maxClosed": false,
+              "minClosed": true
+            }
+          ]
+        },
+        "range": {
+          "$type": "enumeratedDomain",
+          "values": [
+            "red-block",
+            "blue-block"
+          ]
+        },
+        "$annotations": {
+          "rmpl/initialValue": false,
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "robot1.holding",
+            "packageName": "kirk-v2-test/spam"
+          }
+        }
+      },
+      {
+        "$id": "robot1.empty",
+        "$type": "stateVariable",
+        "timeDomain": {
+          "$type": "realDomain",
+          "ranges": [
+            {
+              "bounds": [
+                0,
+                "Infinity"
+              ],
+              "maxClosed": false,
+              "minClosed": true
+            }
+          ]
+        },
+        "range": {
+          "$type": "enumeratedDomain",
+          "values": [
+            false,
+            true
+          ]
+        },
+        "$annotations": {
+          "rmpl/initialValue": true,
+          "odo.mtk/trueId": {
+            "$type": "symbol",
+            "symbolName": "robot1.empty",
+            "packageName": "kirk-v2-test/spam"
+          }
+        }
+      }
+    ],
+    "variables": []
+  },
+  "startEvent": "START",
+  "constraints": [
+    {
+      "$id": "start_pick-up-from-table_2",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "START"
+        },
+        "to": {
+          "ref": "pick-up-from-table_2_start"
+        },
+        "lowerBound": 0.5,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "start_pick-up-from-table_2"
+        }
+      }
+    },
+    {
+      "$id": "end_pick-up-from-table_2",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "pick-up-from-table_2_end"
+        },
+        "to": {
+          "ref": "end-goal"
+        },
+        "lowerBound": 0,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "end_pick-up-from-table_2"
+        }
+      }
+    },
+    {
+      "$id": "start_place-in-container_2",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "START"
+        },
+        "to": {
+          "ref": "place-in-container_2_start"
+        },
+        "lowerBound": 0.5,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "start_place-in-container_2"
+        }
+      }
+    },
+    {
+      "$id": "end_place-in-container_2",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "place-in-container_2_end"
+        },
+        "to": {
+          "ref": "end-goal"
+        },
+        "lowerBound": 0,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "end_place-in-container_2"
+        }
+      }
+    },
+    {
+      "$id": "start_pick-up-from-table_1",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "START"
+        },
+        "to": {
+          "ref": "pick-up-from-table_1_start"
+        },
+        "lowerBound": 0.5,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "start_pick-up-from-table_1"
+        }
+      }
+    },
+    {
+      "$id": "end_pick-up-from-table_1",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "pick-up-from-table_1_end"
+        },
+        "to": {
+          "ref": "end-goal"
+        },
+        "lowerBound": 0,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "end_pick-up-from-table_1"
+        }
+      }
+    },
+    {
+      "$id": "start_place-in-container_1",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "START"
+        },
+        "to": {
+          "ref": "place-in-container_1_start"
+        },
+        "lowerBound": 0.5,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "start_place-in-container_1"
+        }
+      }
+    },
+    {
+      "$id": "end_place-in-container_1",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "place-in-container_1_end"
+        },
+        "to": {
+          "ref": "end-goal"
+        },
+        "lowerBound": 0,
+        "upperBound": "Infinity",
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": true,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "end_place-in-container_1"
+        }
+      }
+    },
+    {
+      "$id": "deadline",
+      "$type": "constraint",
+      "expression": {
+        "$type": "simpleTemporalApplication",
+        "from": {
+          "ref": "START"
+        },
+        "to": {
+          "ref": "end-goal"
+        },
+        "lowerBound": 0,
+        "upperBound": 40.0,
+        "minObservationDelay": 0,
+        "maxObservationDelay": 0
+      },
+      "$annotations": {
+        "causalLink": false,
+        "threat": false,
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "deadline"
+        }
+      }
+    }
+  ],
+  "goalEpisodes": [
+    {
+      "$id": "epi_pick-up-from-table_2",
+      "$type": "episode",
+      "startEvent": "pick-up-from-table_2_start",
+      "endEvent": "pick-up-from-table_2_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "blue-block.on-table",
+              "currentTime": true
+            },
+            "right": "table1"
+          }
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.empty",
+              "currentTime": true
+            },
+            "right": true
+          }
+        }
+      ],
+      "overAllConstraints": [],
+      "activityName": "PICK-UP-FROM-TABLE",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "blue-block"
+        },
+        {
+          "name": "t",
+          "value": "table1"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "epi_pick-up-from-table_2"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "epi_place-in-container_2",
+      "$type": "episode",
+      "startEvent": "place-in-container_2_start",
+      "endEvent": "place-in-container_2_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.holding",
+              "currentTime": true
+            },
+            "right": "blue-block"
+          }
+        }
+      ],
+      "overAllConstraints": [],
+      "activityName": "PLACE-IN-CONTAINER",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "blue-block"
+        },
+        {
+          "name": "c",
+          "value": "blue-container"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "epi_place-in-container_2"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "epi_pick-up-from-table_1",
+      "$type": "episode",
+      "startEvent": "pick-up-from-table_1_start",
+      "endEvent": "pick-up-from-table_1_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "red-block.on-table",
+              "currentTime": true
+            },
+            "right": "table1"
+          }
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.empty",
+              "currentTime": true
+            },
+            "right": true
+          }
+        }
+      ],
+      "overAllConstraints": [],
+      "activityName": "PICK-UP-FROM-TABLE",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "red-block"
+        },
+        {
+          "name": "t",
+          "value": "table1"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "epi_pick-up-from-table_1"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "epi_place-in-container_1",
+      "$type": "episode",
+      "startEvent": "place-in-container_1_start",
+      "endEvent": "place-in-container_1_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.holding",
+              "currentTime": true
+            },
+            "right": "red-block"
+          }
+        }
+      ],
+      "overAllConstraints": [],
+      "activityName": "PLACE-IN-CONTAINER",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "red-block"
+        },
+        {
+          "name": "c",
+          "value": "red-container"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "epi_place-in-container_1"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "epi_global_goal",
+      "$type": "episode",
+      "startEvent": "end-goal",
+      "endEvent": "END",
+      "duration": {
+        "$type": "simpleDuration",
+        "lowerBound": 0,
+        "upperBound": "Infinity"
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "red-block.in-container",
+              "currentTime": true
+            },
+            "right": "red-container"
+          },
+          "$id": "goal_in-container_red-block_red-container"
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "blue-block.in-container",
+              "currentTime": true
+            },
+            "right": "blue-container"
+          },
+          "$id": "goal_in-container_blue-block_blue-container"
+        }
+      ],
+      "activityName": "GLOBAL_GOAL",
+      "activityArgs": [
+        [
+          {
+            "ref": "blue-block.in-container"
+          },
+          {
+            "ref": "red-block.in-container"
+          }
+        ]
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "epi_global_goal"
+        }
+      }
+    }
+  ],
+  "valueEpisodes": [
+    {
+      "$id": "vepi_pick-up-from-table_2",
+      "$type": "episode",
+      "startEvent": "pick-up-from-table_2_start",
+      "endEvent": "pick-up-from-table_2_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "blue-block.on-table",
+              "currentTime": true
+            },
+            "right": null
+          }
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.empty",
+              "currentTime": true
+            },
+            "right": []
+          }
+        }
+      ],
+      "endConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.holding",
+              "currentTime": true
+            },
+            "right": "blue-block"
+          }
+        }
+      ],
+      "activityName": "PICK-UP-FROM-TABLE",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "blue-block"
+        },
+        {
+          "name": "t",
+          "value": "table1"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "vepi_pick-up-from-table_2"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "vepi_place-in-container_2",
+      "$type": "episode",
+      "startEvent": "place-in-container_2_start",
+      "endEvent": "place-in-container_2_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.holding",
+              "currentTime": true
+            },
+            "right": null
+          }
+        }
+      ],
+      "endConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "blue-block.in-container",
+              "currentTime": true
+            },
+            "right": "blue-container"
+          }
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.empty",
+              "currentTime": true
+            },
+            "right": true
+          }
+        }
+      ],
+      "activityName": "PLACE-IN-CONTAINER",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "blue-block"
+        },
+        {
+          "name": "c",
+          "value": "blue-container"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "vepi_place-in-container_2"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "vepi_pick-up-from-table_1",
+      "$type": "episode",
+      "startEvent": "pick-up-from-table_1_start",
+      "endEvent": "pick-up-from-table_1_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "red-block.on-table",
+              "currentTime": true
+            },
+            "right": null
+          }
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.empty",
+              "currentTime": true
+            },
+            "right": []
+          }
+        }
+      ],
+      "endConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.holding",
+              "currentTime": true
+            },
+            "right": "red-block"
+          }
+        }
+      ],
+      "activityName": "PICK-UP-FROM-TABLE",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "red-block"
+        },
+        {
+          "name": "t",
+          "value": "table1"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "vepi_pick-up-from-table_1"
+        }
+      },
+      "uncontrollable": true
+    },
+    {
+      "$id": "vepi_place-in-container_1",
+      "$type": "episode",
+      "startEvent": "place-in-container_1_start",
+      "endEvent": "place-in-container_1_end",
+      "duration": {
+        "$type": "simpleContingentDuration",
+        "lowerBound": 5.0,
+        "upperBound": 15.0
+      },
+      "startConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.holding",
+              "currentTime": true
+            },
+            "right": null
+          }
+        }
+      ],
+      "endConstraints": [
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "red-block.in-container",
+              "currentTime": true
+            },
+            "right": "red-container"
+          }
+        },
+        {
+          "$type": "stateConstraint",
+          "expression": {
+            "$type": "equalApplication",
+            "left": {
+              "$type": "stateVarApplication",
+              "stateVar": "robot1.empty",
+              "currentTime": true
+            },
+            "right": true
+          }
+        }
+      ],
+      "activityName": "PLACE-IN-CONTAINER",
+      "activityArgs": [
+        {
+          "name": "r",
+          "value": "robot1"
+        },
+        {
+          "name": "b",
+          "value": "red-block"
+        },
+        {
+          "name": "c",
+          "value": "red-container"
+        }
+      ],
+      "$annotations": {
+        "odo.mtk/trueId": {
+          "$type": "symbol",
+          "symbolName": "vepi_place-in-container_1"
+        }
+      },
+      "uncontrollable": true
+    }
+  ],
+  "$annotations": {},
+  "$version": "0.4-0"
+}
