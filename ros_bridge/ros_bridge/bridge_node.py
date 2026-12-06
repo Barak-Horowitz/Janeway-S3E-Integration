@@ -28,7 +28,17 @@ import aiohttp
 import rclpy
 import websockets
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
+
+# Latched QoS for the plan topic: a subscriber that starts (or restarts) after
+# the broadcast still receives the current plan.  Subscribers must use a
+# transient-local durability too.
+PLAN_QOS = QoSProfile(
+    depth=1,
+    durability=DurabilityPolicy.TRANSIENT_LOCAL,
+    reliability=ReliabilityPolicy.RELIABLE,
+)
 
 
 class EaaSBridgeNode(Node):
@@ -44,6 +54,7 @@ class EaaSBridgeNode(Node):
         self.declare_parameter("event_topic", "/eaas/events")
         self.declare_parameter("report_topic", "/eaas/execution_reports")
         self.declare_parameter("state_update_topic", "/eaas/state_updates")
+        self.declare_parameter("plan_topic", "/eaas/plan")
         self.declare_parameter("reconnect_delay", 3.0)
 
         self._ws_url = self.get_parameter("telemetry_ws_url").value
@@ -52,10 +63,12 @@ class EaaSBridgeNode(Node):
         event_topic = self.get_parameter("event_topic").value
         report_topic = self.get_parameter("report_topic").value
         state_update_topic = self.get_parameter("state_update_topic").value
+        plan_topic = self.get_parameter("plan_topic").value
         self._reconnect_delay = self.get_parameter("reconnect_delay").value
 
         # ── Publishers / subscribers ──────────────────────────────────────
         self._event_pub = self.create_publisher(String, event_topic, 10)
+        self._plan_pub = self.create_publisher(String, plan_topic, PLAN_QOS)
         self._report_sub = self.create_subscription(
             String, report_topic, self._on_execution_report, 10,
         )
@@ -75,7 +88,7 @@ class EaaSBridgeNode(Node):
             f"dispatcher: {self._dispatcher_url}, "
             f"monitor: {self._monitor_url}, "
             f"pub: {event_topic}, sub: {report_topic}, "
-            f"state_updates: {state_update_topic}"
+            f"state_updates: {state_update_topic}, plan: {plan_topic}"
         )
 
     # ── Asyncio event loop (runs in background thread) ────────────────────
@@ -135,6 +148,17 @@ class EaaSBridgeNode(Node):
         msg = String()
         msg.data = json.dumps(payload)
         self._event_pub.publish(msg)
+
+        if payload.get("type") == "state_plan":
+            # Also latch it on the plan topic for sensors (see README,
+            # "Receiving the plan").
+            self._plan_pub.publish(msg)
+            self.get_logger().info(
+                f"Published state_plan (resume={data.get('resume')}, "
+                f"{len(data.get('features') or [])} features, "
+                f"{len(data.get('executedEvents') or [])} executed events)"
+            )
+            return
 
         if activity_name:
             arg_summary = ", ".join(

@@ -38,6 +38,11 @@ def generate_launch_description():
             default_value="/eaas/state_updates",
             description="ROS topic for inbound state updates",
         ),
+        DeclareLaunchArgument(
+            "plan_topic",
+            default_value="/eaas/plan",
+            description="Latched ROS topic for state_plan messages",
+        ),
         Node(
             package="ros_bridge",
             executable="bridge_node",
@@ -49,6 +54,7 @@ def generate_launch_description():
                 "event_topic": LaunchConfiguration("event_topic"),
                 "report_topic": LaunchConfiguration("report_topic"),
                 "state_update_topic": LaunchConfiguration("state_update_topic"),
+                "plan_topic": LaunchConfiguration("plan_topic"),
             }],
             output="screen",
         ),

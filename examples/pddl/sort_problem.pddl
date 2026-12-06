@@ -21,7 +21,7 @@
         (in-container blue-block blue-container)
     ))
 
-    (:constraints (within 40 (and
+    (:constraints (within 65 (and
         (in-container red-block red-container)
         (in-container blue-block blue-container)
     )))

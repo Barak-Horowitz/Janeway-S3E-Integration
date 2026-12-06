@@ -265,6 +265,7 @@ ros2 launch ros_bridge bridge.launch.py \
         <tr><td><code>dispatcher_url</code></td><td><code>http://localhost:9000</code></td><td>Dispatcher HTTP URL (inside the Janeway container).</td></tr>
         <tr><td><code>event_topic</code></td><td><code>/eaas/events</code></td><td>ROS topic for outbound dispatch events.</td></tr>
         <tr><td><code>report_topic</code></td><td><code>/eaas/execution_reports</code></td><td>ROS topic for inbound execution reports.</td></tr>
+        <tr><td><code>plan_topic</code></td><td><code>/eaas/plan</code></td><td>Latched (transient-local) ROS topic for <code>state_plan</code> messages.</td></tr>
         <tr><td><code>reconnect_delay</code></td><td><code>3.0</code></td><td>Seconds to wait before reconnecting after a WS drop.</td></tr>
       </tbody>
     </table>
@@ -291,6 +292,38 @@ ros2 launch ros_bridge bridge.launch.py \
     "controllable": true
   }
 }</code></pre>
+
+    <h3>Receiving the plan (sensors)</h3>
+    <p>
+      Whenever Janeway loads a plan (a new mission, an online replan or <code>/resume</code>), it
+      broadcasts a <code>state_plan</code> telemetry message right after initializing the monitor and
+      before dispatching the first event. Sensors use it to learn what to look for. The bridge puts
+      it on <code>/eaas/events</code> like every other message, and also on <code>/eaas/plan</code>
+      (param <code>plan_topic</code>) with <strong>transient-local</strong> QoS (latched), so a node that
+      starts after the broadcast still gets the current plan.
+    </p>
+    <pre><code>{
+  "type": "state_plan",
+  "timestamp": "2026-12-06T14:30:00.000",
+  "source": "janeway",
+  "data": {
+    "resume": false,
+    "executedEvents": [],
+    "features": [
+      {"variable": "red-block.in-container",
+       "values": ["blue-container", "red-container"],
+       "initial": false},
+      {"variable": "robot1.empty", "values": [false, true], "initial": true}
+    ],
+    "plan": {"stateSpace": {}, "valueEpisodes": [], "...": "the Kirk plan"}
+  }
+}</code></pre>
+    <ul>
+      <li><code>features</code>: one entry per state variable in the plan's <code>stateSpace.stateVariables</code>: its id, value domain (<code>range.values</code>) and initial value (<code>rmpl/initialValue</code>).</li>
+      <li><code>plan</code>: the Kirk plan the monitor receives. Sensors read <code>valueEpisodes</code> (start/end events, duration bounds, start/end effects); they don't need causal links.</li>
+      <li><strong>False is normalised:</strong> Kirk writes a known-false value three ways (Lisp NIL <code>[]</code> in episode effects, JSON <code>false</code> in initial values, <code>null</code> in some plans). Janeway maps all of them to JSON <code>false</code> in <code>features[].initial</code> and in the episode constraint values of <code>plan</code>, so sensors see one spelling. The monitor still receives Kirk's original plan.</li>
+      <li><code>resume</code>: <code>true</code> on an online replan and on <code>/resume</code>. It mirrors the monitor: when <code>true</code>, sensors keep their observed state. <code>executedEvents</code> (<code>[{"event", "time"}]</code>) lists the events already executed on a replan; it is empty otherwise, including after <code>/resume</code>.</li>
+    </ul>
 
     <!-- ─── CONFIG ─── -->
     <h2 id="config" class="anchor-h">Configuration reference <a class="perma" href="#config">¶</a></h2>

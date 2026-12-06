@@ -3,3 +3,4 @@ TimeTriggeredPlan:
     5.1: place-in-container(robot1, blue-block, blue-container) [5.0]
     10.2: pick-up-from-table(robot1, red-block, table1) [5.0]
     15.3: place-in-container(robot1, red-block, red-container) [5.0]
+m

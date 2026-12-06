@@ -6,6 +6,7 @@ planning server, and dispatches it through the pykirk dispatcher.
 """
 
 import asyncio
+import copy
 import importlib
 import json
 import logging
@@ -433,6 +434,92 @@ async def _load_oracle_plan(plan_payload: dict, resume: bool = False):
         log.warning("Could not reach oracle: %s", exc)
 
 
+def _normalize_kirk_value(value):
+    """Map Kirk's spellings of a known-false value to JSON ``false``.
+
+    Kirk writes ``false`` three ways: Lisp NIL ``[]`` in episode effects
+    (``blue-block.on-table = []``, ``robot1.empty = []``), JSON ``false`` in
+    initial values (``robot1.holding`` starts as ``false``) and ``null`` in some
+    other plans.  All of them mean a *known* false ("holds nothing", "not on
+    the table"), so sensors receive a single spelling.  This is the only place
+    the mapping is done; sensors take plan values as-is.
+    """
+    if value is None or value is False or (isinstance(value, list) and not value):
+        return False
+    return value
+
+
+def _plan_features(plan_payload: dict) -> list[dict]:
+    """Extract the sensor features (variable, value domain, initial value) from a
+    Kirk plan's ``stateSpace.stateVariables``.
+
+    Same lookup as the monitor's ``StatePlanPayloadAdapter`` (initial values from
+    ``rmpl/initialValue``), but the variable id keeps its original case.
+    """
+    features = []
+    for sv in plan_payload.get("stateSpace", {}).get("stateVariables", []):
+        var_id = sv.get("$id", "")
+        if not isinstance(var_id, str) or not var_id:
+            continue
+        anns = sv.get("$annotations", {}) or {}
+        features.append({
+            "variable": var_id,
+            "values": (sv.get("range", {}) or {}).get("values", []),
+            "initial": _normalize_kirk_value(anns.get("rmpl/initialValue")),
+        })
+    return features
+
+
+def _normalized_plan_for_sensors(plan_payload: dict) -> dict:
+    """Deep copy of the plan with every episode constraint value normalised
+    (see ``_normalize_kirk_value``).  The original payload, which the monitor
+    and dispatcher receive, is not modified."""
+    plan = copy.deepcopy(plan_payload)
+    for key in ("valueEpisodes", "goalEpisodes"):
+        for ep in plan.get(key, []) or []:
+            for ckey in ("startConstraints", "overAllConstraints", "endConstraints"):
+                for c in ep.get(ckey, []) or []:
+                    expr = c.get("expression")
+                    if isinstance(expr, dict) and expr.get("$type") == "equalApplication":
+                        expr["right"] = _normalize_kirk_value(expr.get("right"))
+    return plan
+
+
+async def _broadcast_plan(
+    plan_payload: dict, resume: bool = False, executed_events: list | None = None
+):
+    """Broadcast the plan plus its features on telemetry as a ``state_plan``
+    message, so external sensors (via the ROS bridge) know what to look for.
+
+    ``resume`` mirrors ``_initialize_monitor``: sensors keep their observed
+    state exactly when the monitor does.  Best effort: failures are logged.
+    """
+    try:
+        features = _plan_features(plan_payload)
+        message = {
+            "type": "state_plan",
+            "source": "janeway",
+            "data": {
+                "resume": resume,
+                "executedEvents": executed_events or [],
+                "features": features,
+                "plan": _normalized_plan_for_sensors(plan_payload),
+            },
+        }
+        log.info("Broadcasting state_plan on telemetry (resume=%s, %d features)",
+                 resume, len(features))
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                f"http://127.0.0.1:{TELEMETRY_PORT}/events",
+                json=message,
+                headers={"Content-Type": "application/json"},
+            )
+        if resp.status_code != 200:
+            log.warning("state_plan broadcast returned %s: %s", resp.status_code, resp.text)
+    except Exception as exc:
+        log.warning("Could not broadcast state_plan: %s", exc)
+
+
 async def _initialize_monitor(
     plan_payload: dict, resume: bool = False, executed_events: list | None = None
 ):
@@ -771,6 +858,7 @@ async def _replan_once(reason: dict) -> dict:
     ]
     await _initialize_monitor(plan_payload, resume=True, executed_events=executed_events)
     await _load_oracle_plan(plan_payload, resume=True)
+    await _broadcast_plan(plan_payload, resume=True, executed_events=executed_events)
     await _load_plan_visualization(plan_payload)
 
     # 5. Merge the new plan into the running mission (no reset: the executed
@@ -903,6 +991,7 @@ async def execute(request: Request):
     # ── Step 2: Initialize causal link monitor, oracle & plan visualization ─
     await _initialize_monitor(plan_payload)
     await _load_oracle_plan(plan_payload)
+    await _broadcast_plan(plan_payload)
     await _load_plan_visualization(plan_payload)
 
     # ── Step 3: Dispatch plan to active downstream service ────────────────
@@ -1034,6 +1123,7 @@ async def execute_pddl(
     # ── Step 3: Initialize causal link monitor, oracle & plan visualization ────
     await _initialize_monitor(plan_payload)
     await _load_oracle_plan(plan_payload)
+    await _broadcast_plan(plan_payload)
     await _load_plan_visualization(plan_payload)
 
     # ── Step 4: Dispatch plan to active downstream service ──────────────────
@@ -1146,6 +1236,7 @@ async def execute_state_plan(request: Request):
     # ── Step 2: Initialize causal link monitor, oracle & plan visualization ────
     await _initialize_monitor(plan_payload)
     await _load_oracle_plan(plan_payload)
+    await _broadcast_plan(plan_payload)
     await _load_plan_visualization(plan_payload)
 
     # ── Step 3: Dispatch plan to active downstream service ──────────────────
@@ -1266,6 +1357,7 @@ async def resume(request: Request):
     # ── Step 2: Re-init monitor (preserving observed state), reload oracle/vis
     await _initialize_monitor(plan_payload, resume=True)
     await _load_oracle_plan(plan_payload)
+    await _broadcast_plan(plan_payload, resume=True)
     await _load_plan_visualization(plan_payload)
 
     # ── Step 3: Dispatch the new plan; the dispatcher restarts the mission.
