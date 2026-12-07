@@ -6,7 +6,7 @@
 	url = https://gitlab.com/mit-mers/enterprise/pykirk-dispatcher.git
 [submodule "pddl_to_sp"]
 	path = pddl_to_sp
-	url = https://gitlab.com/mit-mers/enterprise/pddl_to_sp.git
+	url = git@github.com:Barak-Horowitz/Janeway-PDDL_SP_Mapper_Fork.git
 [submodule "robust-execution"]
 	path = robust-execution
 	url = https://gitlab.com/mit-mers/enterprise/robust-execution.git
