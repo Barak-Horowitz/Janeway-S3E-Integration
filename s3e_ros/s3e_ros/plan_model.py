@@ -79,6 +79,7 @@ class PlanModel:
     initial_state: dict             # {variable: state value}
     resume: bool                    # True on a replan or /resume
     executed_events: list           # event names already executed (replan only)
+    executed_event_times: dict = field(default_factory=dict)   # {event: execution time}
 
     @property
     def features_by_variable(self) -> dict:
@@ -161,6 +162,11 @@ def parse_state_plan(data: dict) -> PlanModel:
         resume=bool(data.get("resume")),
         executed_events=[event.get("event") for event in data.get("executedEvents") or []
                          if isinstance(event, dict)],
+        executed_event_times={
+            event["event"]: float(event["time"])
+            for event in data.get("executedEvents") or []
+            if isinstance(event, dict) and event.get("event") and event.get("time") is not None
+        },
     )
 
 

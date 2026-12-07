@@ -111,7 +111,7 @@ class EaaSBridgeNode(Node):
                 ConnectionRefusedError,
                 OSError,
             ) as exc:
-                self.get_logger().warn(
+                self.get_logger().warning(
                     f"WebSocket disconnected ({exc}), "
                     f"retrying in {self._reconnect_delay}s"
                 )
@@ -226,7 +226,7 @@ class EaaSBridgeNode(Node):
                         )
                     else:
                         body = await resp.text()
-                        self.get_logger().warn(
+                        self.get_logger().warning(
                             f"Dispatcher returned {resp.status}: {body}"
                         )
         except Exception as exc:
@@ -269,7 +269,7 @@ class EaaSBridgeNode(Node):
                         )
                     else:
                         body = await resp.text()
-                        self.get_logger().warn(
+                        self.get_logger().warning(
                             f"Monitor returned {resp.status}: {body}"
                         )
         except Exception as exc:

@@ -132,15 +132,17 @@ function planSection(plan) {
   const rel = t => t === null || t0 === null || t0 === undefined ? null : t - t0;
   const statusClass = {running: "running", completed: "ended", replanning: "running"}[plan.mission_status]
     || (plan.mission_status.startsWith("failed") ? "bad" : "");
-  const running = plan.actions.filter(a => a.start_time !== null && a.end_time === null);
+  // Like the dispatcher (and the sensor), an uncontrollable action with no end
+  // event by start + upper bound is assumed to have ended.
+  const assumedEnded = a => a.start_time !== null && a.end_time === null &&
+    a.uncontrollable && now - a.start_time > a.upper_bound;
+  const running = plan.actions.filter(a => a.start_time !== null && a.end_time === null && !assumedEnded(a));
 
   const current = running.length ? running.map(a => {
     const elapsed = now - a.start_time;
-    const late = elapsed > a.upper_bound;
-    return `<div class="current ${late ? 'late' : ''}">
+    return `<div class="current">
       <div class="title">${esc(a.name)}</div>
-      <div>running ${elapsed.toFixed(1)}s of [${a.lower_bound}, ${a.upper_bound}]s
-        ${late ? '<span class="pill bad">past upper bound</span>' : ''}</div>
+      <div>running ${elapsed.toFixed(1)}s of [${a.lower_bound}, ${a.upper_bound}]s</div>
       <div class="effects">waiting for end effects: ${effects(a.end_effects)}</div>
     </div>`;
   }).join("") : `<div class="current"><div class="title">No action running</div></div>`;
@@ -148,11 +150,12 @@ function planSection(plan) {
   const rows = plan.actions.map(a => {
     let status, duration = null;
     if (a.start_time === null) status = '<span class="pill">pending</span>';
+    else if (assumedEnded(a)) status = '<span class="pill bad">assumed ended at upper bound (end not observed)</span>';
     else if (a.end_time === null) { status = '<span class="pill running">running</span>'; duration = now - a.start_time; }
     else { status = '<span class="pill ended">ended</span>'; duration = a.end_time - a.start_time; }
     const outOfBounds = duration !== null && a.end_time !== null &&
       (duration < a.lower_bound || duration > a.upper_bound);
-    return `<tr class="${a.start_time !== null && a.end_time === null ? 'running' : ''}">
+    return `<tr class="${running.includes(a) ? 'running' : ''}">
       <td>${esc(a.name)}</td><td>${status}</td>
       <td>${secs(rel(a.start_time))}</td><td>${secs(rel(a.end_time))}</td>
       <td class="${outOfBounds ? 'bad' : ''}">${secs(duration)}</td>

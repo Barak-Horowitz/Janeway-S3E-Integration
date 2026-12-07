@@ -81,7 +81,8 @@ class S3ENode(Node):
         self._collapsed_state: dict = {}     # argmax per variable; undetected keeps old value
         self._last_posted_state: dict = {}   # what the monitor was last told
         self._started_start_events: set = set()
-        self._ended_end_events: set = set()  # executed or already reported
+        self._ended_end_events: set = set()  # executed, reported, or assumed (see step 4)
+        self._start_times: dict = {}         # {start event: execution time}
 
         self._belief_publisher = self.create_publisher(String, "/s3e/belief", 10)
         self._state_update_publisher = self.create_publisher(
@@ -148,6 +149,11 @@ class S3ENode(Node):
                 for variable, value in new_plan.initial_state.items():
                     self._collapsed_state.setdefault(variable, value)
                     self._last_posted_state.setdefault(variable, value)
+                # Keep known start times; executedEvents carries them too.
+                for start_event in self._started_start_events:
+                    if start_event in new_plan.executed_event_times:
+                        self._start_times[start_event] = \
+                            new_plan.executed_event_times[start_event]
                 kind = f"resumed ({len(in_progress)} actions in progress)"
             else:
                 # Fresh plan: reseed from the plan's initial values.
@@ -155,6 +161,7 @@ class S3ENode(Node):
                 self._last_posted_state = dict(new_plan.initial_state)
                 self._started_start_events = set()
                 self._ended_end_events = set()
+                self._start_times = {}
                 kind = "fresh"
             self._plan = new_plan
             self._estimator.set_features(new_plan.features)
@@ -170,12 +177,15 @@ class S3ENode(Node):
             return
         if payload.get("type") != "execution":
             return
-        event = (payload.get("data") or {}).get("event")
+        data = payload.get("data") or {}
+        event = data.get("event")
         with self._lock:
             if self._plan is None:
                 return
             if event in self._plan.actions_by_start_event:
                 self._started_start_events.add(event)
+                if data.get("time") is not None:
+                    self._start_times[event] = float(data["time"])
             elif event in self._plan.actions_by_end_event:
                 self._ended_end_events.add(event)
 
@@ -225,14 +235,27 @@ class S3ENode(Node):
 
             # 4. Action ends: each started, unended, uncontrollable action whose end
             #    effects all hold in the collapsed state.  Reported once.
+            #    We follow the dispatcher: once an action is past its upper bound,
+            #    the dispatcher assumes it ended and moves on, so the sensor stops
+            #    waiting for it too (no report).  The cut-off uses the capture time:
+            #    an end seen in a frame captured by start + upper bound is still
+            #    reported, even if the answer arrives after it (inference_time).
             reported_end_events = []
+            assumed_end_events = []
             for start_event in sorted(self._started_start_events):
                 action = plan.actions_by_start_event.get(start_event)
-                if (action is None or not action.uncontrollable or not action.end_effects
+                if (action is None or not action.uncontrollable
                         or action.end_event in self._ended_end_events):
                     continue
-                if all(same_value(self._collapsed_state.get(variable), value)
-                       for variable, value in action.end_effects.items()):
+                start_time = self._start_times.get(start_event)
+                past_upper_bound = (start_time is not None and
+                                    estimate.capture_time > start_time + action.upper_bound)
+                if past_upper_bound:
+                    self._ended_end_events.add(action.end_event)
+                    assumed_end_events.append(action.end_event)
+                elif action.end_effects and all(
+                        same_value(self._collapsed_state.get(variable), value)
+                        for variable, value in action.end_effects.items()):
                     self._ended_end_events.add(action.end_event)
                     reported_end_events.append(action.end_event)
 
@@ -251,6 +274,10 @@ class S3ENode(Node):
                 for variable, value in changed_state.items()
             })
             self.get_logger().info(f"State update: {changed_state}")
+        for end_event in assumed_end_events:
+            self.get_logger().warning(
+                f"{end_event} not observed by its upper bound; following the dispatcher, "
+                f"which assumes it ended (not reported)")
         for end_event in reported_end_events:
             _publish(self._execution_report_publisher, {
                 "event": end_event,
@@ -267,6 +294,7 @@ class S3ENode(Node):
             "collapsed_state": collapsed_snapshot,
             "sent_state_update": changed_state,
             "sent_end_events": reported_end_events,
+            "assumed_end_events": assumed_end_events,
             "true_state": true_state,
         }) + "\n")
         self._log_file.flush()

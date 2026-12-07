@@ -37,7 +37,7 @@ s3e_node:
     # Logit magnitude: +mu for the true value, -mu for every other value.
     mu: 4.0
     # Standard deviation of the Gaussian noise on each logit.
-    sigma: 3.0
+    sigma: 5
     # Random seed for detection misses and logit noise. -1: nondeterministic.
     seed: -1
     # Per-variable overrides of mu, sigma and p_miss, e.g.

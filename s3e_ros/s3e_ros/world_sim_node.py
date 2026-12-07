@@ -155,12 +155,12 @@ class WorldSimNode(Node):
         for variable, value in edits.items():
             feature = features_by_variable.get(variable)
             if feature is None:
-                self.get_logger().warn(f"Disturb: unknown variable {variable!r}; skipped")
+                self.get_logger().warning(f"Disturb: unknown variable {variable!r}; skipped")
                 continue
             # Accept the plan spelling too: false on a multi-valued variable.
             value = plan_value_to_state(feature, value)
             if not in_domain(feature, value):
-                self.get_logger().warn(
+                self.get_logger().warning(
                     f"Disturb: {variable} = {value!r} is outside its domain; skipped")
                 continue
             self._true_state[variable] = value
