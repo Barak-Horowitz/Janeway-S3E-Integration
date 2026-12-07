@@ -1,0 +1,2 @@
+# ament index marker: colcon installs this file so `ros2` can find the s3e_ros
+# package. Only its existence matters; the content is ignored.

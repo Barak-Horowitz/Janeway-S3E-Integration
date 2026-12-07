@@ -1,0 +1,52 @@
+# Parameters for the simulated S3E loop (launch/sim.launch.py).
+# Every parameter is read from here; the nodes have no defaults in code.
+# Use another file with:  ros2 launch s3e_ros sim.launch.py config:=/path/to/file.yaml
+
+belief_view:
+  ros__parameters:
+    # HTTP port of the state-estimation page: http://localhost:<port>
+    port: 8090
+    # Janeway's base URL, for its GET /violations stream (replan counters).
+    janeway_url: http://localhost:8000
+    # A replan triggered by a state update counts as sensor error when the
+    # observed value didn't match the truth at any time in this many seconds.
+    replan_lookback: 2.0
+
+world_sim:
+  ros__parameters:
+    # Random seed for the sampled true durations U[lower_bound, upper_bound].
+    # -1: nondeterministic.
+    seed: -1
+    # Actions (e.g. pick-up-from-table_2) whose true duration is forced past the
+    # upper bound, for the timing demo.  [""] means none (ROS can't type an empty list).
+    slow_actions: [""]
+    # Seconds past the upper bound that a slow action takes.
+    slow_margin: 3.0
+
+s3e_node:
+  ros__parameters:
+    # "sim": SimEstimator (noisy logits around /sim/truth).
+    estimator: sim
+    # Seconds between frame starts.  A frame never starts before the previous
+    # one finished (estimate() blocks for inference_time).
+    period: 0.5
+    # Simulated model compute time: seconds between capture and answer.
+    inference_time: 0.1
+    # Per-frame probability that a feature is not detected (absent).
+    p_miss: 0.1
+    # Logit magnitude: +mu for the true value, -mu for every other value.
+    mu: 4.0
+    # Standard deviation of the Gaussian noise on each logit.
+    sigma: 3.0
+    # Random seed for detection misses and logit noise. -1: nondeterministic.
+    seed: -1
+    # Per-variable overrides of mu, sigma and p_miss, e.g.
+    #   p_miss_overrides:
+    #     robot1.holding: 0.3
+    # Leave them commented out for none.
+    # mu_overrides:
+    # sigma_overrides:
+    # p_miss_overrides:
+    # Folder for the JSONL frame log (s3e_<timestamp>.jsonl). Relative paths are
+    # relative to the folder the launch is run from.
+    log_dir: estimate_logs
