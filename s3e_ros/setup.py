@@ -19,6 +19,7 @@ setup(
             "world_sim_node = s3e_ros.world_sim_node:main",
             "s3e_node = s3e_ros.s3e_node:main",
             "belief_view_node = s3e_ros.belief_view_node:main",
+            "robot_sim_node = s3e_ros.robot_sim_node:main",
         ],
     },
 )

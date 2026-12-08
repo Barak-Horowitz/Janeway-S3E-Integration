@@ -73,6 +73,10 @@ MAX_REPLANS = int(os.environ.get("MAX_REPLANS", "5"))
 REPLAN_SETTLE_SECONDS = float(os.environ.get("REPLAN_SETTLE_SECONDS", "0.5"))
 # Seconds of local-agent execution delay to simulate (0 = perfect execution).
 AGENT_MAX_DELAY = os.environ.get("AGENT_MAX_DELAY", "")
+# "forward": the local agent sends commands out over telemetry (→ ROS bridge →
+# /eaas/events) and an external robot confirms them on /eaas/execution_reports.
+# Empty: the local agent confirms every command itself.
+AGENT_MODE = os.environ.get("AGENT_MODE", "").strip().lower()
 TELEMETRY_PORT = int(os.environ.get("TELEMETRY_PORT", "8002"))
 VIS_PORT = int(os.environ.get("VIS_PORT", "5173"))
 PLAN_VIS_PORT = int(os.environ.get("PLAN_VIS_PORT", "9004"))
@@ -202,6 +206,7 @@ async def lifespan(app: FastAPI):
         "MISSION_STATUS_CALLBACK_URL": f"http://127.0.0.1:{SERVER_PORT}/violations",
         "ENABLE_REPLANNING": "1" if ENABLE_REPLANNING else "0",
         "AGENT_MAX_DELAY": AGENT_MAX_DELAY,
+        "AGENT_MODE": AGENT_MODE,
     }
 
     # The dispatcher and monitor always bind 0.0.0.0: in-container binding is
@@ -219,6 +224,9 @@ async def lifespan(app: FastAPI):
         )
     else:
         log.info("Oracle disabled — external systems provide execution reports on :%s", DISPATCHER_PORT)
+    if AGENT_MODE == "forward":
+        log.info("Local agent forwards commands over telemetry; an external robot must confirm them on :%s",
+                 DISPATCHER_PORT)
 
     for uvicorn_app, port, host, name in services:
         _start_process(
@@ -409,6 +417,10 @@ async def _load_plan_visualization(plan_payload: dict):
         log.warning("Could not reach plan visualization server: %s", exc)
 
 
+# TODO: replace this direct call with the oracle subscribing to the
+# `state_plan` telemetry message (see _broadcast_plan), as the ROS bridge and
+# sensors already do. Needs a readiness ack so dispatch can wait for it; today
+# a failure here is only logged and the mission dispatches anyway.
 async def _load_oracle_plan(plan_payload: dict, resume: bool = False):
     """Send the plan to the oracle so it can extract causal links for state updates.
 
@@ -520,6 +532,11 @@ async def _broadcast_plan(
         log.warning("Could not broadcast state_plan: %s", exc)
 
 
+# TODO: replace this direct call with the monitor acting on the `state_plan`
+# telemetry message (see _broadcast_plan). It is already subscribed to
+# telemetry but ignores every type except command/execution. Needs a
+# readiness ack so dispatch can wait for it; today a failure here is only
+# logged and the mission runs unmonitored (or against the previous plan).
 async def _initialize_monitor(
     plan_payload: dict, resume: bool = False, executed_events: list | None = None
 ):
@@ -581,6 +598,11 @@ async def _read_model_yaml(model: UploadFile | None) -> str:
         raise HTTPException(status_code=400, detail=f"Model file is not valid UTF-8: {exc}")
 
 
+# TODO: replace this direct call with the dispatcher subscribing to the
+# `state_plan` telemetry message (see _broadcast_plan); it only publishes to
+# telemetry today. It must start dispatching only once the monitor (and the
+# oracle or sensors) have acked the same plan, which this call order
+# (monitor, oracle, broadcast, then dispatcher) currently stands in for.
 async def _dispatch_plan(
     plan_payload: dict,
     model_yaml: str | None,

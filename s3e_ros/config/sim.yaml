@@ -23,6 +23,13 @@ world_sim:
     # Seconds past the upper bound that a slow action takes.
     slow_margin: 3.0
 
+robot_sim:
+  ros__parameters:
+    # Seconds between a command arriving and the robot confirming it on
+    # /eaas/execution_reports.  0: confirm at once (like Janeway's default agent).
+    # Only used with robot_sim:=true and Janeway's AGENT_MODE=forward.
+    confirm_delay: 0.0
+
 s3e_node:
   ros__parameters:
     # "sim": SimEstimator (noisy logits around /sim/truth).

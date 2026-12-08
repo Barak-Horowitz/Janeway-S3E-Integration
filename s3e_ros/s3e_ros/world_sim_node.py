@@ -2,16 +2,20 @@
 
 Subscribes:
   /eaas/plan    (latched) state_plan: builds the true world from the plan.
-  /eaas/events  telemetry: an ``execution`` of a start event starts that action.
+  /eaas/events  telemetry: an ``execution`` of a start event starts that action;
+                an ``execution`` of a controllable action's end event ends it.
   /sim/disturb  ``{variable: value}``: edits the truth by hand.
 Publishes:
   /sim/truth    ``{"time": <epoch s>, "state": {variable: value}}``, on every
                 change and at 10 Hz.
 
-When an action starts, its start effects apply at once, its true duration is
-sampled from U[lower_bound, upper_bound], and its end effects apply at
-start + duration.  All times are wall-clock epoch seconds (``time.time()``),
-the dispatcher's clock.
+When an action starts, its start effects apply at once.  Its end depends on who
+decides it:
+  - Uncontrollable: the world decides.  The true duration is sampled from
+    U[lower_bound, upper_bound] and the end effects apply at start + duration.
+  - Controllable: the dispatcher decides.  The end effects apply when the
+    dispatcher's ``*_end`` execution arrives on /eaas/events.
+All times are wall-clock epoch seconds (``time.time()``), the dispatcher's clock.
 """
 
 import json
@@ -44,8 +48,9 @@ class WorldSimNode(Node):
         # Parameters are declared from the YAML config (config/sim.yaml, section
         # world_sim), not in code:
         #   seed: random seed for sampled durations (-1: nondeterministic).
-        #   slow_actions: action names (e.g. pick-up-from-table_2) whose duration is
-        #     forced past the upper bound, for testing and demo purposes.
+        #   slow_actions: uncontrollable action names (e.g. pick-up-from-table_2)
+        #     whose duration is forced past the upper bound, for testing and demo
+        #     purposes.  A controllable action ends when the dispatcher says so.
         #   slow_margin: seconds past the upper bound a slow action takes.
         super().__init__("world_sim", automatically_declare_parameters_from_overrides=True)
         seed = int(required(self, "seed"))
@@ -56,8 +61,11 @@ class WorldSimNode(Node):
         self._plan = None
         self._true_state: dict = {}
         self._started_start_events: set = set()
-        # Pending end effects: [(end time, Action)], applied when due.
+        # Uncontrollable actions in progress: [(end time, Action)], applied when due.
         self._pending_ends: list = []
+        # Controllable actions in progress: {end event: Action}, ended by the
+        # dispatcher's *_end execution.
+        self._awaiting_end_command: dict = {}
 
         self._truth_publisher = self.create_publisher(String, "/sim/truth", 10)
         self.create_subscription(String, "/eaas/plan", self._on_plan, PLAN_QOS)
@@ -79,23 +87,25 @@ class WorldSimNode(Node):
             # Replan or /resume: the world doesn't change because a new plan
             # arrived.  Keep the truth and the actions in progress.
             in_progress = [action.start_event for _, action in self._pending_ends]
+            in_progress += [action.start_event for action in self._awaiting_end_command.values()]
             keep_in_progress_actions(new_plan, self._plan, in_progress)
             self._plan = new_plan
             self.get_logger().info(
-                f"Plan resumed: truth and {len(self._pending_ends)} in-progress actions kept"
+                f"Plan resumed: truth and {len(in_progress)} in-progress actions kept"
             )
         else:
             self._plan = new_plan
             self._true_state = dict(new_plan.initial_state)
             self._started_start_events = set()
             self._pending_ends = []
+            self._awaiting_end_command = {}
             self.get_logger().info(
                 f"Fresh plan: {len(new_plan.features)} features, "
                 f"{len(new_plan.actions_by_start_event)} actions, truth={self._true_state}"
             )
         self._publish_truth()
 
-    # ── Action starts (from the dispatcher, via telemetry) ────────────────
+    # ── Action starts and controllable ends (from the dispatcher, via telemetry) ──
 
     def _on_event(self, msg: String):
         try:
@@ -105,24 +115,51 @@ class WorldSimNode(Node):
         if payload.get("type") != "execution" or self._plan is None:
             return
         data = payload.get("data") or {}
-        start_event = data.get("event")
-        action = self._plan.actions_by_start_event.get(start_event)
-        if action is None or start_event in self._started_start_events:
+        event = data.get("event")
+        if event in self._plan.actions_by_start_event:
+            self._start_action(self._plan.actions_by_start_event[event], data)
+        elif event in self._plan.actions_by_end_event:
+            self._end_controllable_action(self._plan.actions_by_end_event[event])
+
+    def _start_action(self, action, data: dict):
+        if action.start_event in self._started_start_events:
             return
-        self._started_start_events.add(start_event)
-
-        start_time = float(data.get("time") or time.time())
-        if action.name in self._slow_actions:
-            duration = action.upper_bound + self._slow_margin
-        else:
-            duration = self._random.uniform(action.lower_bound, action.upper_bound)
-
+        self._started_start_events.add(action.start_event)
         self._true_state.update(action.start_effects)
-        self._pending_ends.append((start_time + duration, action))
+
+        if action.uncontrollable:
+            start_time = float(data.get("time") or time.time())
+            if action.name in self._slow_actions:
+                duration = action.upper_bound + self._slow_margin
+            else:
+                duration = self._random.uniform(action.lower_bound, action.upper_bound)
+            self._pending_ends.append((start_time + duration, action))
+            ends = (f"true duration {duration:.2f}s "
+                    f"(bounds [{action.lower_bound}, {action.upper_bound}])")
+        else:
+            self._awaiting_end_command[action.end_event] = action
+            ends = f"controllable, ends on the dispatcher's {action.end_event}"
         self.get_logger().info(
-            f"{action.name} started: start effects {action.start_effects}, "
-            f"true duration {duration:.2f}s "
-            f"(bounds [{action.lower_bound}, {action.upper_bound}])"
+            f"{action.name} started: start effects {action.start_effects}, {ends}"
+        )
+        self._publish_truth()
+
+    def _end_controllable_action(self, action):
+        # An uncontrollable end on /eaas/events was decided by this world and
+        # observed by the sensor: its effects are already applied, so ignore it.
+        if action.uncontrollable:
+            return
+        if self._awaiting_end_command.pop(action.end_event, None) is None:
+            if action.start_event in self._started_start_events:
+                return  # already ended: a repeated end message
+            self.get_logger().warning(
+                f"{action.end_event} executed but {action.name} was not started here; "
+                f"end effects not applied"
+            )
+            return
+        self._true_state.update(action.end_effects)
+        self.get_logger().info(
+            f"{action.name} ended by the dispatcher: end effects {action.end_effects}"
         )
         self._publish_truth()
 

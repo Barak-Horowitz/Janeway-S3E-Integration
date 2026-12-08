@@ -2,3 +2,4 @@ generated_plans
 .env
 docker-compose.override.yml
 __pycache__
+estimate_logs/
