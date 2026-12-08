@@ -346,6 +346,7 @@ The two manual fault buttons in the bottom-right of the visualization remain ava
 | `MAX_REPLANS`       | `5`     | Maximum number of online replans per mission before the mission is failed |
 | `REPLAN_SETTLE_SECONDS` | `0.5` | Delay between pausing the dispatcher and reading its executed schedule (lets in-flight execution reports land) |
 | `AGENT_MAX_DELAY`   | `0`     | Seconds of random execution delay simulated by the local agent (`>0` exercises temporal violations) |
+| `AGENT_MODE`        | _(empty)_ | `forward`: the local agent posts each dispatch command to telemetry as a `command` message (→ ROS bridge → `/eaas/events`) and never confirms it; an external robot must confirm starts and controllable ends on `/eaas/execution_reports`. Empty: the local agent confirms every command itself. See [INTERFACES.md](INTERFACES.md). |
 | `TELEMETRY_PORT`    | `8002`  | Port for the PyKirk telemetry server (vis only) |
 | `VIS_PORT`          | `5173`  | Port for the Vite visualization frontend (vis only) |
 | `VIS_WS_URL`        | `ws://localhost:8002/ws` | WebSocket URL the **browser** uses to reach the telemetry server. Must be publicly reachable. |
@@ -393,6 +394,8 @@ Two limits are worth knowing before relying on it:
 Trigger an online replan by hand (same cycle as above). Returns `202` with the replan summary, `422` when no feasible plan exists (the mission is then halted), `409` when nothing can be replanned (mission ended, replanning disabled). `GET /replan` reports the replanning status of the current mission.
 
 ## API
+
+This section covers server.py's endpoints. Every internal service endpoint, telemetry message type and ROS topic is listed in [INTERFACES.md](INTERFACES.md).
 
 ### `POST /execute`
 
@@ -621,6 +624,8 @@ The [ros_bridge/](ros_bridge/) package is a standalone ROS 2 node that runs **ou
 
 **Inbound** (ROS → container): the node subscribes to `/eaas/execution_reports`. When a message arrives it is forwarded as an HTTP POST to the dispatcher's `/executions` endpoint so the dispatch cycle can advance based on real-world acknowledgements instead of the simulated oracle. It also subscribes to `/eaas/state_updates` and forwards observed state to the causal link monitor.
 
+The four `/eaas/*` topics are the whole robot-side contract; [INTERFACES.md](INTERFACES.md) lists their schemas, who publishes and subscribes, and which Janeway settings go with a simulated or real robot (`AGENT_MODE=forward`).
+
 ### Installation
 
 The bridge requires a sourced ROS 2 workspace (Humble or later) with `rclpy` and `std_msgs`.
@@ -705,6 +710,8 @@ Subscribe to `/eaas/events`. Each message is a JSON string with the telemetry ev
   }
 }
 ```
+
+With `AGENT_MODE=forward`, `/eaas/events` also carries a `command` message for every dispatched start and controllable end, before it is confirmed (`"type": "command"`, `data`: `event`, `verb`, `dispatch_time`, `activity_name`, `activity_args`). The robot acts on it and confirms on `/eaas/execution_reports` with `is_controllable: true`.
 
 ### Receiving the plan (sensors)
 
