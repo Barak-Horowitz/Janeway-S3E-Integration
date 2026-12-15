@@ -3,10 +3,10 @@
 	url = https://gitlab.com/mit-mers/enterprise/enterprise.git
 [submodule "pykirk"]
 	path = pykirk
-	url = git@github.com:Barak-Horowitz/Janeway_Pykirk_Fork.git
+	url = https://github.com/Barak-Horowitz/Janeway_Pykirk_Fork.git
 [submodule "pddl_to_sp"]
 	path = pddl_to_sp
-	url = git@github.com:Barak-Horowitz/Janeway-PDDL_SP_Mapper_Fork.git
+	url = https://github.com/Barak-Horowitz/Janeway-PDDL_SP_Mapper_Fork.git
 [submodule "robust-execution"]
 	path = robust-execution
-	url = git@github.com:Barak-Horowitz/Janeway_Robust_Execution_Fork.git
+	url = https://github.com/Barak-Horowitz/Janeway_Robust_Execution_Fork.git
