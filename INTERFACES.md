@@ -10,7 +10,7 @@ for the user-facing API with request examples see the "API" section of [README.m
 
 Inside the container, services call each other's HTTP endpoints. Out of the container there
 is one path: a service POSTs a message to telemetry's `/events`, telemetry pushes it to every
-WebSocket client on `/ws`, and the ROS bridge (one of those clients, on the host) republishes
+WebSocket client on `/ws`, and the ROS bridge (one of those clients, in [Janeway_ROS_Nodes](https://github.com/Barak-Horowitz/Janeway_ROS_Nodes)) republishes
 it on `/eaas/events` (and a `state_plan` also on the latched `/eaas/plan`). Into the container
 there is one path too: the bridge subscribes to `/eaas/execution_reports` and
 `/eaas/state_updates` and turns each message into a direct HTTP call to the dispatcher or the
@@ -19,7 +19,7 @@ it. **The four `/eaas/*` topics are the robot-side contract:** a new robot, sens
 environment implements them and needs no Janeway change.
 
 ```
- container                                                     host (ROS 2)
+ container                                                     ROS 2 side
  server.py ──state_plan──┐
                          ├─▶ telemetry POST /events ─▶ WS /ws ─▶ bridge ─▶ /eaas/events, /eaas/plan
  dispatcher ─plan,exec───┤                     │
@@ -125,9 +125,14 @@ activates links, then re-checks them after `LINK_VERIFY_DELAY`). It calls server
 
 ### Outside the container
 
-- **ROS bridge** (host): serves nothing. Opens the telemetry WebSocket and calls dispatcher
+The ROS 2 side is in [Janeway_ROS_Nodes](https://github.com/Barak-Horowitz/Janeway_ROS_Nodes). In [JANEWAY_ENVIRONMENT_STACK](https://github.com/Barak-Horowitz/JANEWAY_ENVIRONMENT_STACK) it
+runs as its own container and reaches Janeway by the compose service name: `ws://eaas:8002/ws`,
+`http://eaas:9000`, `http://eaas:9003` and `http://eaas:8000`. The stack's `CONTRACTS.md`
+states what each container sends and expects.
+
+- **ROS bridge**: serves nothing. Opens the telemetry WebSocket and calls dispatcher
   `/executions` and monitor `/observe-state-update`.
-- **belief_view** (host, `:8090`): `GET /` (page) and `GET /snapshot` (JSON), plus it reads
+- **belief_view** (`:8090`): `GET /` (page) and `GET /snapshot` (JSON), plus it reads
   server.py `GET /violations`. Sim only.
 
 ## 2. Telemetry message types
@@ -154,9 +159,9 @@ the dispatcher's clock.
 
 | Topic | Publisher | Subscribers | JSON |
 |---|---|---|---|
-| `/eaas/events` | bridge (every telemetry message) | world_sim, s3e_node, belief_view, robot_sim | the telemetry envelope above |
-| `/eaas/plan` (transient-local, latched) | bridge (`state_plan` only) | world_sim, s3e_node, belief_view | the `state_plan` envelope |
-| `/eaas/execution_reports` | s3e_node (uncontrollable ends), robot_sim (starts, controllable ends) | bridge → dispatcher `POST /executions` | `{event, execution_time, is_controllable}` |
+| `/eaas/events` | bridge (every telemetry message) | robot_adapter or robot_sim, s3e_node, belief_view, world_sim | the telemetry envelope above |
+| `/eaas/plan` (transient-local, latched) | bridge (`state_plan` only) | robot_adapter, s3e_node, belief_view, world_sim; in simulation, the environment's truth node | the `state_plan` envelope |
+| `/eaas/execution_reports` | s3e_node (uncontrollable ends), robot_adapter or robot_sim (starts, controllable ends) | bridge → dispatcher `POST /executions` | `{event, execution_time, is_controllable}` |
 | `/eaas/state_updates` | s3e_node | bridge → monitor `POST /observe-state-update`; belief_view | `{var: value}`, changed values only |
 
 What each side must do:
@@ -167,11 +172,11 @@ What each side must do:
   `/eaas/state_updates`, and reports each uncontrollable end on `/eaas/execution_reports` with
   `is_controllable: false`. Needs `ENABLE_ORACLE=0`.
 
-### Sim-only topics (`s3e_ros`)
+### Sim-only topics (`s3e_ros`, Janeway_ROS_Nodes)
 
 | Topic | Publisher | Subscribers | JSON |
 |---|---|---|---|
-| `/sim/truth` | world_sim (on change and at 10 Hz) | s3e_node, belief_view | `{time, state: {var: value}}` |
+| `/sim/truth` | world_sim (on change and at 10 Hz), or the environment's truth node | s3e_node, belief_view | `{time, state: {var: value}}` |
 | `/sim/disturb` | you (`ros2 topic pub`) | world_sim | `{var: value}` edits the truth |
 | `/s3e/belief` | s3e_node (every frame) | belief_view | `{capture_time, probability_distribution: {var: [[value, p], ...] \| null}}` |
 

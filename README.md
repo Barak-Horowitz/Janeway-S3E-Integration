@@ -616,57 +616,13 @@ The `source` field indicates how the violation was detected: `"state-update"` (f
 
 `status` is `"completed"` when every event in the plan executed and `"fail"` when the dispatcher halted (e.g. due to a violation). Unlike violation events, status events don't trigger a dispatcher halt — they're informational.
 
-## ROS 2 Bridge
+## The ROS 2 side
 
-The [ros_bridge/](ros_bridge/) package is a standalone ROS 2 node that runs **outside** the Docker container and connects the EaaS dispatch loop to a ROS 2 system.
+Janeway itself has no ROS. Its robot side is four ROS 2 topics, `/eaas/*`, reached through the ROS bridge. The bridge reads the telemetry WebSocket (`:8002/ws`) and publishes every message on `/eaas/events`, and each `state_plan` also on the latched `/eaas/plan`. It forwards `/eaas/execution_reports` to the dispatcher's `POST /executions`, and `/eaas/state_updates` to the monitor's `POST /observe-state-update`.
 
-**Outbound** (container → ROS): the node connects to the telemetry WebSocket inside the container and publishes every dispatch event on the `/eaas/events` ROS topic as a `std_msgs/String` containing JSON.
+The bridge, the robot adapter and the sensor are in [Janeway_ROS_Nodes](https://github.com/Barak-Horowitz/Janeway_ROS_Nodes). They run with Janeway and an environment (simulated or real) as containers in [JANEWAY_ENVIRONMENT_STACK](https://github.com/Barak-Horowitz/JANEWAY_ENVIRONMENT_STACK), whose `CONTRACTS.md` states what each container sends and expects. [INTERFACES.md](INTERFACES.md) lists every topic, and which Janeway settings go with a simulated or real robot (`AGENT_MODE=forward`, `ENABLE_ORACLE=0`).
 
-**Inbound** (ROS → container): the node subscribes to `/eaas/execution_reports`. When a message arrives it is forwarded as an HTTP POST to the dispatcher's `/executions` endpoint so the dispatch cycle can advance based on real-world acknowledgements instead of the simulated oracle. It also subscribes to `/eaas/state_updates` and forwards observed state to the causal link monitor.
-
-The four `/eaas/*` topics are the whole robot-side contract; [INTERFACES.md](INTERFACES.md) lists their schemas, who publishes and subscribes, and which Janeway settings go with a simulated or real robot (`AGENT_MODE=forward`).
-
-### Installation
-
-The bridge requires a sourced ROS 2 workspace (Humble or later) with `rclpy` and `std_msgs`.
-
-```bash
-# From your ROS 2 workspace src/ directory
-ln -s /path/to/execution-as-a-service/ros_bridge .
-cd ..
-pip install websockets aiohttp   # Python deps for the bridge
-colcon build --packages-select ros_bridge
-source install/setup.bash
-```
-
-### Usage
-
-```bash
-# Default — connects to localhost:8002 (telemetry) and localhost:9000 (dispatcher)
-ros2 run ros_bridge bridge_node
-
-# Custom URLs
-ros2 run ros_bridge bridge_node --ros-args \
-  -p telemetry_ws_url:=ws://192.168.1.10:8002/ws \
-  -p dispatcher_url:=http://192.168.1.10:9000
-
-# Or via launch file
-ros2 launch ros_bridge bridge.launch.py \
-  telemetry_ws_url:=ws://192.168.1.10:8002/ws
-```
-
-### Parameters
-
-| Parameter           | Default                    | Description                              |
-|---------------------|----------------------------|------------------------------------------|
-| `telemetry_ws_url`  | `ws://localhost:8002/ws`   | Telemetry WebSocket URL (inside the EaaS container) |
-| `dispatcher_url`    | `http://localhost:9000`    | Dispatcher HTTP URL (inside the EaaS container)     |
-| `monitor_url`       | `http://localhost:9003`    | Causal-link monitor HTTP URL (inside the EaaS container) |
-| `event_topic`       | `/eaas/events`             | ROS topic for outbound dispatch events   |
-| `report_topic`      | `/eaas/execution_reports`  | ROS topic for inbound execution reports  |
-| `state_update_topic`| `/eaas/state_updates`      | ROS topic for inbound state updates, forwarded to the monitor's `/observe-state-update` |
-| `plan_topic`        | `/eaas/plan`               | Latched (transient-local) ROS topic for `state_plan` messages; see [Receiving the plan](#receiving-the-plan-sensors) |
-| `reconnect_delay`   | `3.0`                      | Seconds to wait before reconnecting after a WS drop |
+The formats below are Janeway's side of that contract.
 
 ### Sending execution reports from ROS
 
@@ -747,4 +703,3 @@ Whenever Janeway loads a plan (a new mission, an online replan or `/resume`), it
 - [pykirk/](pykirk/) — Python dispatch layer. See `pykirk/scripts/demo.sh` for a standalone usage example.
 - [pddl_to_sp/](pddl_to_sp/) — Python module that converts a PDDL domain, problem, and temporal plan into a state plan JSON compatible with Kirk's `POST /plan-from-state-plan` endpoint.
 - [robust-execution/](robust-execution/) — Causal link monitor. Tracks causal link integrity during plan execution and detects violations.
-- [ros_bridge/](ros_bridge/) — ROS 2 bridge node. Relays dispatch events to ROS topics and execution reports back to the dispatcher.

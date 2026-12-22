@@ -202,8 +202,8 @@ Goal: the same bridge, on hardware.
 
 Build:
 - Frame source: the lab camera.
-- Agent: drives the UR5e (e.g. through ROS 2; `ros_bridge/` shows the message
-  shapes Janeway expects).
+- Agent: drives the UR5e (e.g. through ROS 2; Janeway_ROS_Nodes' `ros_bridge` shows the
+  message shapes Janeway expects).
 - Disturbances done by hand (nudge a block off the tray).
 
 Done when:
