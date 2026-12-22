@@ -56,10 +56,12 @@ RUN mkdir -p /root/.config/common-lisp/source-registry.conf.d \
        > /root/.config/common-lisp/source-registry.conf.d/30-root.conf
 
 # ── Install Quicklisp ──────────────────────────────────────────────────────────
+# Pinned to one Quicklisp release, so every build gets the same packages. The
+# 2026-11-29 release dropped mockingbird, which enterprise/dependencies.lisp loads.
 RUN wget -q https://beta.quicklisp.org/quicklisp.lisp \
     && sbcl --non-interactive \
             --load quicklisp.lisp \
-            --eval "(quicklisp-quickstart:install)" \
+            --eval "(quicklisp-quickstart:install :dist-url \"http://beta.quicklisp.org/dist/quicklisp/2026-01-01/distinfo.txt\")" \
             --eval "(uiop:quit)" \
     && rm quicklisp.lisp \
     # Auto-load Quicklisp in every subsequent SBCL session
