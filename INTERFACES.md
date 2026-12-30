@@ -130,10 +130,9 @@ runs as its own container and reaches Janeway by the compose service name: `ws:/
 `http://eaas:9000`, `http://eaas:9003` and `http://eaas:8000`. The stack's `CONTRACTS.md`
 states what each container sends and expects.
 
-- **ROS bridge**: serves nothing. Opens the telemetry WebSocket and calls dispatcher
-  `/executions` and monitor `/observe-state-update`.
-- **belief_view** (`:8090`): `GET /` (page) and `GET /snapshot` (JSON), plus it reads
-  server.py `GET /violations`. Sim only.
+- **ROS bridge**: serves nothing. Opens the telemetry WebSocket, reads server.py
+  `GET /violations`, and calls dispatcher `/executions` and monitor `/observe-state-update`.
+- **belief_view** (`:8090`): `GET /` (page) and `GET /snapshot` (JSON). Sim only.
 
 ## 2. Telemetry message types
 
